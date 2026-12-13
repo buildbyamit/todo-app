@@ -1,65 +1,66 @@
 # To-Do List (AWT Practical 10)
 Frontend: Netlify | Backend: Render (Node + Express) | Database: Clever Cloud MySQL | Code: GitHub
 
-## A. Laptop pe run karna
-1. XAMPP me MySQL start karo. phpMyAdmin me `awt_lab` naam ka database banao.
-2. `backend` folder me terminal kholo:
+## A. Run on your laptop
+1. Start MySQL in XAMPP. In phpMyAdmin, create a database named `awt_lab`.
+2. Open a terminal in the `backend` folder:
    npm install
    node server.js
-3. Browser me http://localhost:3000 kholo. Tables apne aap ban jati hain.
-   (Agar tumhare MySQL me password hai, to server.js me DB_PASS wali line me likho. GitHub pe push karne se pehle hata dena.)
+3. Open http://localhost:3000 in the browser. The tables are created automatically.
+   (If your MySQL has a password, set it in the DB_PASS line in server.js. Remove it before pushing to GitHub.)
 
 ## B. GitHub
-GitHub pe naya repository banao (todo-app). `todo-app` folder me:
+Create a new GitHub repository (todo-app). In the `todo-app` folder:
    git init
    git add .
    git commit -m "To-do app"
    git branch -M main
-   git remote add origin https://github.com/TUMHARA-USERNAME/todo-app.git
+   git remote add origin https://github.com/YOUR-USERNAME/todo-app.git
    git push -u origin main
 
 ## C. Database (Clever Cloud)
-1. clever-cloud.com pe account banao.
+1. Create an account on clever-cloud.com.
 2. Create > an add-on > MySQL > DEV (free) plan.
-3. Add-on page se Host, Database name, User, Password, Port note karo.
+3. Note the Host, Database name, User, Password and Port from the add-on page.
 
 ## D. Backend (Render)
-1. render.com > New > Web Service > GitHub repo chuno.
+1. render.com > New > Web Service > choose the GitHub repo.
 2. Root Directory: backend | Build Command: npm install | Start Command: node server.js | Plan: Free
 3. Environment variables:
-   DB_HOST, DB_NAME, DB_USER, DB_PASS, DB_PORT (Clever Cloud wali values)
-   SESSION_SECRET (koi bhi lamba random text)
-4. Deploy. Logs me "Server running" dikhna chahiye. Apna URL copy karo.
+   DB_HOST, DB_NAME, DB_USER, DB_PASS, DB_PORT (values from Clever Cloud)
+   SESSION_SECRET (any long random text)
+4. Deploy. The logs should show "Server running". Copy your app URL.
 
 ## E. Frontend (Netlify)
-1. `frontend/_redirects` me YOUR-APP-NAME ki jagah Render wala naam likho, phir:
+1. In `frontend/_redirects`, replace YOUR-APP-NAME with your Render app name, then:
    git add .
    git commit -m "Add backend URL"
    git push
-2. netlify.com > Add new project > Import from GitHub > repo chuno.
-3. Base directory: frontend | Build command: khali | Publish directory: frontend
-4. Deploy. Netlify wala link hi tumhari website hai.
+2. netlify.com > Add new project > Import from GitHub > choose the repo.
+3. Base directory: frontend | Build command: leave empty | Publish directory: frontend
+4. Deploy. The Netlify link is your website.
 
-## Exam ke liye: flow
-Button click -> app.js ka function -> fetch() -> server.js ka route -> MySQL query -> JSON response -> screen update
+## For the exam: flow
+Button click -> function in app.js -> fetch() -> route in server.js -> MySQL query -> JSON response -> screen update
 
 | Function | Route | Logic |
 |---|---|---|
-| register() | POST /api/register | Input check hota hai, bcrypt password ko hash karta hai, phir INSERT hota hai. |
-| login() | POST /api/login | User SELECT hota hai, bcrypt.compare password milata hai, phir session aur cookie bante hain. |
-| logout() | POST /api/logout | session.destroy session khatam karta hai aur clearCookie cookie hatata hai. |
-| checkLogin() | GET /api/me | Session hai to to-do box dikhta hai, warna login box. |
-| showTasks() | GET /api/todos | Sirf logged-in user ke tasks SELECT hote hain aur DOM se list banti hai. |
-| addTask() | POST /api/todos | Naya task INSERT hota hai. |
-| editTask() | PUT /api/todos/:id | prompt se naya text lete hain aur UPDATE karte hain. |
-| deleteTask() | DELETE /api/todos/:id | confirm ke baad DELETE hota hai. |
+| register() | POST /api/register | Validates input, bcrypt hashes the password, then INSERTs the user. |
+| login() | POST /api/login | SELECTs the user, bcrypt.compare checks the password, then a session and cookie are created. |
+| logout() | POST /api/logout | session.destroy ends the session and clearCookie removes the cookie. |
+| checkLogin() | GET /api/me | If a session exists, the to-do box is shown, otherwise the login box. |
+| showTasks() | GET /api/todos | SELECTs only the logged-in user's tasks and builds the list using the DOM. |
+| addTask() | POST /api/todos | INSERTs a new task. |
+| toggleTask() | PUT /api/todos/:id | Sends done = true/false when the checkbox is ticked or unticked, then UPDATEs the task. |
+| editTask() | PUT /api/todos/:id | Gets the new text from a prompt and UPDATEs the task. |
+| deleteTask() | DELETE /api/todos/:id | DELETEs the task after a confirm. |
 
-- requireLogin: middleware hai, bina login ke 401 error deta hai.
-- `?` placeholders: SQL injection rokte hain.
-- `user_id = ?`: ek user dusre ka task edit ya delete nahi kar sakta.
-- `_redirects`: Netlify /api requests Render pe bhejta hai, isliye cookie same site ki rehti hai.
-- Remember me: username 7 din ki cookie me rehta hai, password nahi.
+- requireLogin: middleware that returns a 401 error if the user is not logged in.
+- `?` placeholders: prevent SQL injection.
+- `user_id = ?`: one user cannot edit or delete another user's task.
+- `_redirects`: Netlify forwards /api requests to Render, so the cookie stays same-site.
+- Remember me: the username is stored in a 7-day cookie, never the password.
 
-## Dhyan rakho
-- Render free service so jati hai, pehli request slow hogi. Demo se pehle site khol lo.
-- Server restart hone pe session memory khali hoti hai, dobara login karna padega.
+## Things to note
+- The Render free service goes to sleep, so the first request will be slow. Open the site before a demo.
+- When the server restarts, the in-memory sessions are cleared and you have to login again.
