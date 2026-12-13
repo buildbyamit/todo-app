@@ -27,7 +27,7 @@ async function initDb() {
     user_id INT NOT NULL,
     title VARCHAR(200) NOT NULL,
     done TINYINT(1) NOT NULL DEFAULT 0)`);
-  // purani table me done column add karo (agar pehle se nahi hai)
+ // add the done column to an existing table if it is missing
   try {
     await pool.query("ALTER TABLE todos ADD COLUMN done TINYINT(1) NOT NULL DEFAULT 0");
   } catch (err) {
